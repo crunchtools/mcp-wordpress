@@ -1,1 +1,18 @@
 # Findings judged rather than fixed. A deferred one must link the ticket.
+
+# The fleet ci.yml template's known false positives (a2658).
+[[findings]]
+agent = "bugs"
+category = "bug"
+file = ".github/workflows/ci.yml"
+evidence = "contains(fromJSON('[\"pull_request\",\"schedule\"]'), github.event_name)\n|| contains(fromJSON('[\"push\",\"workflow_dispatch\"]'), github.event_name) && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)"
+status = "not-a-bug"
+reason = "A promote_tag run is dispatched on the default branch by design, never on the tag ref: sdlc's _tagged.py resolves the tag's commit and sets GITHUB_SHA to it for check, image, boot and promote. This is sdlc's examples/ci.yml verbatim."
+
+[[findings]]
+agent = "bugs"
+category = "bug"
+file = ".github/workflows/ci.yml"
+evidence = "OPENROUTER_API_KEY: \"${{ github.event_name == 'pull_request_target' && secrets.OPENROUTER_API_KEY || '' }}\""
+status = "not-a-bug"
+reason = "Gatehouse runs only in the ai job, on pull_request_target and issues; the pull_request run is check alone and deliberately holds no secret because it runs the PR's code. P1 covers deployed services; Actions hands every CI secret to a job through env. This is sdlc's examples/ci.yml verbatim."
